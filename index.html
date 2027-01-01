@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eickhoff Tools</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --fg: #1a1d21; --muted: #6b7280;
+    --accent: #2563eb; --border: #e5e7eb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1115; --card: #181b20; --fg: #e6e8eb; --muted: #9aa3af;
+      --accent: #60a5fa; --border: #2a2f36; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg); color: var(--fg); }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 2rem 1rem; }
+  header h1 { font-size: 1.6rem; margin: 0 0 .25rem; }
+  header p { color: var(--muted); margin: 0 0 1.5rem; }
+  .card { background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
+  .card h2 { font-size: 1.1rem; margin: 0 0 .75rem; }
+  textarea, input { width: 100%; font: inherit; color: var(--fg);
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: .6rem; }
+  textarea { min-height: 120px; resize: vertical; }
+  .stats { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .75rem; }
+  .stat { background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: .5rem .75rem; min-width: 90px; }
+  .stat b { display: block; font-size: 1.25rem; }
+  .stat span { color: var(--muted); font-size: .8rem; }
+  .row { display: flex; gap: .75rem; align-items: end; flex-wrap: wrap; }
+  .row > div { flex: 1; min-width: 140px; }
+  label { display: block; font-size: .8rem; color: var(--muted); margin-bottom: .3rem; }
+  .result { margin-top: .75rem; font-size: 1.05rem; }
+  footer { color: var(--muted); font-size: .8rem; margin-top: 2rem; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Eickhoff Tools</h1>
+    <p>Small, private, browser-only tools. Nothing is sent anywhere &mdash; all computation happens locally.</p>
+  </header>
+
+  <div class="card">
+    <h2>Text Analyzer</h2>
+    <textarea id="txt" placeholder="Paste or type text here&hellip;"></textarea>
+    <div class="stats">
+      <div class="stat"><b id="words">0</b><span>Words</span></div>
+      <div class="stat"><b id="chars">0</b><span>Characters</span></div>
+      <div class="stat"><b id="sent">0</b><span>Sentences</span></div>
+      <div class="stat"><b id="read">0</b><span>Min. reading time</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Date Calculator</h2>
+    <div class="row">
+      <div><label for="d1">From</label><input type="date" id="d1"></div>
+      <div><label for="d2">To</label><input type="date" id="d2"></div>
+    </div>
+    <div class="result" id="dateres">&nbsp;</div>
+  </div>
+
+  <footer>
+    Hosted on GitHub Pages &middot; domain: <a href="https://eickhoff.email">eickhoff.email</a> &middot;
+    more tools can be added on request.
+  </footer>
+</div>
+<script>
+  const txt = document.getElementById('txt');
+  function analyze() {
+    const t = txt.value.trim();
+    const words = t ? t.split(/\s+/).length : 0;
+    const chars = txt.value.length;
+    const sentences = t ? (t.match(/[^.!?]+[.!?]+(\s|$)|[^.!?]+$/g) || []).length : 0;
+    const read = Math.max(words ? 1 : 0, Math.round(words / 200));
+    document.getElementById('words').textContent = words.toLocaleString();
+    document.getElementById('chars').textContent = chars.toLocaleString();
+    document.getElementById('sent').textContent = sentences.toLocaleString();
+    document.getElementById('read').textContent = read;
+  }
+  txt.addEventListener('input', analyze);
+
+  const d1 = document.getElementById('d1'), d2 = document.getElementById('d2');
+  function datediff() {
+    const a = d1.valueAsDate, b = d2.valueAsDate;
+    const out = document.getElementById('dateres');
+    if (!a || !b) { out.innerHTML = '&nbsp;'; return; }
+    const days = Math.round((b - a) / 86400000);
+    const weeks = (days / 7).toFixed(1);
+    out.textContent = `${Math.abs(days).toLocaleString()} days (${weeks} weeks) ${days >= 0 ? 'from' : 'until'} ${a.toLocaleDateString()} to ${b.toLocaleDateString()}`;
+  }
+  d1.addEventListener('change', datediff);
+  d2.addEventListener('change', datediff);
+</script>
+</body>
+</html>
